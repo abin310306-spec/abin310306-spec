@@ -3,9 +3,9 @@
   <img src="assets/header-light.svg" alt="Ahmad Rafsan: data analyst, UI/UX designer, video editor" width="100%">
 </picture>
 
-I make data readable for people who are not analysts. Trade statistics, shopping behaviour and social media numbers become a page you can scan in a minute, with findings written in plain language.
+I turn trade statistics, shopping behaviour and social media numbers into pages you can scan in a minute, with the findings in plain language. I build them for people who are not analysts.
 
-**[rafsan.online](https://rafsan.online)** is where my full portfolio lives.
+My full portfolio is at **[rafsan.online](https://rafsan.online)**.
 
 ## Work
 
@@ -25,7 +25,7 @@ An agent skill that takes UN Comtrade data for one country and returns a cleaned
 <summary><b>Portfolio site</b> &nbsp;(React, Vite)</summary>
 <br>
 
-A single-page portfolio with work in data analysis, interface design and video editing. Videos load only when you press play, and nothing on the page autoplays.
+A single-page portfolio with work in data analysis, interface design and video editing. Videos load only when you press play.
 
 [Live site](https://rafsan.online) &nbsp;·&nbsp; [Repository](https://github.com/abin310306-spec/rafsan-portfolio)
 
@@ -54,4 +54,4 @@ R, Python, JavaScript, React, HTML and CSS, Git.
 
 ## Contact
 
-The quickest way is the contact section on [rafsan.online](https://rafsan.online).
+Use the contact section on [rafsan.online](https://rafsan.online).
