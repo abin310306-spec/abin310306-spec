@@ -5,7 +5,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/portrait-dark.svg">
-  <img align="right" width="300" src="assets/portrait-light.svg" alt="ASCII portrait of Rafsan standing in front of a fountain">
+  <img align="right" width="300" src="assets/portrait-light.svg" alt="ASCII portrait of Rafsan from the waist up, wearing glasses and a batik shirt">
 </picture>
 
 I turn trade statistics, shopping behaviour and social media numbers into pages you can scan in a minute, with the findings in plain language. I build them for people who are not analysts.
