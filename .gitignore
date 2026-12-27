@@ -6,3 +6,5 @@
 *.key
 .netlify/
 .vercel/
+dist/
+__pycache__/
