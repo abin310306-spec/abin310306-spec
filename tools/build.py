@@ -14,27 +14,31 @@ HERE = Path(__file__).parent
 LIVE = "--live" in sys.argv
 OUT = HERE.parent / "assets"
 
-BG, EDGE, EMPTY = "#0c0506", "#2a1012", "#210c0e"
-INK, SOFT, HOT = "#f6efec", "#c4b2af", "#ff4a3d"
-RAMP = ["#300709", "#5f0a0f", "#a00d12", "#e3190f", "#ff6257", "#ffd2c9"]
+BG, EDGE, EMPTY = "#060812", "#182046", "#111735"
+INK, SOFT, HOT = "#eef1ff", "#aeb7d6", "#6f86ff"
+RAMP = ["#0d1440", "#18257a", "#2636b8", "#4058f5", "#8196ff", "#dbe1ff"]
 CW = 0.6  # character width of the font, in em
 
 FONT = "".join(
     f"@font-face{{font-family:M;font-weight:{w};src:url(data:font/woff2;base64,"
     f"{base64.b64encode((HERE / f'font/MartianMono-{w}.woff2').read_bytes()).decode()})}}"
     for w in (400, 700))
-# Everything plays once and then stays. Without animation support it is simply visible.
+# Panels build once and stay. After that only light moves (.w .l .b), so nothing ever disappears.
 CSS = """text{font-family:M,ui-monospace,Menlo,Consolas,monospace}
 .p{animation:p .5s cubic-bezier(.16,1,.3,1) backwards;transform-box:fill-box;transform-origin:center}
 .d{animation:d .55s cubic-bezier(.16,1,.3,1) backwards}
 .s{animation:s .6s cubic-bezier(.16,1,.3,1) backwards}
 .g{animation:g 1.1s ease-out backwards;transform-origin:0 0}
-.w{animation:w .9s ease-out}
+.w{animation:w 6s ease-out infinite}
+.l{opacity:0;animation:l 4.5s ease-in-out infinite}
+.b{animation:b 2.2s ease-in-out infinite}
 @keyframes p{from{opacity:0;transform:scale(.2)}}
 @keyframes d{from{opacity:0;transform:translateY(-26px)}}
 @keyframes s{from{opacity:0;transform:translateX(-14px)}}
 @keyframes g{from{transform:scaleY(0)}}
-@keyframes w{40%{fill:#ffd2c9}}
+@keyframes w{6%{fill:#dbe1ff}16%{fill:#4058f5}}
+@keyframes l{12%{opacity:.75}34%{opacity:0}}
+@keyframes b{50%{fill:#dbe1ff}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}"""
 
 
@@ -112,7 +116,7 @@ def word(x0, y0, pitch, s):
 
 
 def header():
-    label = "Ahmad Rafsan Maynarazbin, data analyst and UI/UX designer, Jakarta. Portrait and name drawn in red squares."
+    label = "Ahmad Rafsan Maynarazbin, data analyst and UI/UX designer, Jakarta. Portrait and name drawn in blue squares."
     line = "I turn trade statistics and shopping data into pages you can scan in a minute."
     def words(x, y, w, size):
         out = ""
@@ -232,7 +236,7 @@ def stats(days, repos, langs):
     year = sum(d[1] for d in days)
     bars = [(year, "contributions", "contribs"), (sum(1 for d in days if d[1]), "active days", "days"),
             (max(d[1] for d in days), "best day", "best day"), (len(repos), "public repos", "repos")]
-    colours = [RAMP[3], "#f1e6e0", RAMP[4], RAMP[2], "#7b5a5c"]
+    colours = [RAMP[3], "#eef1ff", RAMP[4], RAMP[2], "#626c93"]
     label = ("In the last year: " + ", ".join(f"{v} {n}" for v, n, _ in bars) + ". Languages by code size, HTML left out: "
              + ", ".join(f"{n} {p:.0f}%" for n, p in langs) + ".")
     cells = []
@@ -279,7 +283,7 @@ def streak(days):
     weeks = (days[-1][0] - first).days // 7 + 1
 
     def draw(x, y, pitch, show):
-        out, skip, seen, cols = "", weeks - show, None, {}
+        out, skip, seen, cols, active = "", weeks - show, None, {}, ""
         for date, count, level in days:
             wk, dow = (date - first).days // 7 - skip, (date.weekday() + 1) % 7
             if wk < 0: continue
@@ -287,8 +291,17 @@ def streak(days):
                 out += text(x + wk * pitch, y - 9, f"{date:%b}", 11, SOFT)
             seen = date.month
             ring = f' stroke="{RAMP[5]}" stroke-width="1.5"' if date in lit else ""
-            cols.setdefault(wk, []).append(sq(x + wk * pitch, y + dow * pitch, pitch * .84, shade[level], ring))
+            if count: ring += f' class="b"{delay(1.6 + (wk + dow * 3) % 7 * .3)}'  # active days keep glowing
+            cols.setdefault(wk, []).append(sq(x + wk * pitch, y + dow * pitch, pitch * .84, EMPTY))
+            if count:
+                active += f'<g class="p"{delay(.1 + wk / show * 1.3)}>{sq(x + wk * pitch, y + dow * pitch, pitch * .84, shade[level], ring)}</g>'
         for wk, c in cols.items(): out += f'<g class="p"{delay(.1 + wk / show * 1.3)}>{"".join(c)}</g>'
+        cell = pitch * .84
+        for wk, c in cols.items():  # a band of light crosses the year; dashes line up with the squares
+            top = y + (7 - len(c) if wk == 0 else 0) * pitch
+            out += (f'<path class="l"{delay(1.6 + wk / show * 3)} d="M{x + wk * pitch + cell / 2:g} {top:g}v{len(c) * pitch - .01:g}" '
+                    f'stroke="{RAMP[2]}" stroke-width="{cell:g}" stroke-dasharray="{cell:g} {pitch - cell:g}"/>')
+        out += active  # on top, so the light never dims a real contribution
         for d, n in ((1, "Mon"), (3, "Wed"), (5, "Fri")): out += text(x - 10, y + (d + .75) * pitch, n, 11, SOFT, end=True)
         return out
 
@@ -332,6 +345,7 @@ def links():
         p = (w - 2 * x) / n
         out = text(x, 40, "$ git push origin main", 14.5, INK, True)
         out += "".join(sq(x + i * p, 58, p * .84, RAMP[1 + min(3, i * 4 // n)], f' class="p"{delay(.3 + i * .03)}') for i in range(n))
+        out += "".join(sq(x + i * p, 58, p * .84, RAMP[5], f' class="l"{delay(1.8 + i / n * 3)}') for i in range(n))
         out += text(x, 58 + p + 24, "main -> main. Thanks for stopping by.", 13, SOFT)
         save(name, w, round(58 + p + 46), label, out)
 
